@@ -1,0 +1,520 @@
+{
+  "name": "YouTube / RSS New Video -> AI Summary & 4-Channel Drafts (X, Threads, LinkedIn, Email) -> Google Sheets + Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## YouTube / RSS -> AI Summary -> 4-Channel Drafts (X, Threads, LinkedIn, Email)\n\n**What it does**\nWatches a YouTube channel's free RSS feed (or any RSS/Atom feed). When a new video appears it:\n1. Extracts the title, link and description (RSS + free YouTube oEmbed, no API key)\n2. Summarises it with OpenAI and writes drafts for X, Threads, LinkedIn and Email\n3. Appends a row to Google Sheets (`Content Log`)\n4. Sends you an alert on **Telegram** or **Slack** (you choose in \"Config\")\n\n**Setup (5 minutes)**\n1. **Channel** - open `RSS: New YouTube Video` and replace `YOUR_CHANNEL_ID` with your channel ID (YouTube Studio -> Settings -> Channel -> Advanced settings -> Channel ID, or channel page -> Share channel -> Copy channel ID; it starts with `UC`). Any RSS feed URL works too.\n2. **Choices** - open `Config (edit me)`: set `alert_channel` to `telegram` or `slack`, and `output_language` to `auto`, `English`, `Korean`, etc.\n3. **Credentials** - add your own keys in n8n **Credentials** and select them on the marked nodes (never paste keys into nodes):\n   - OpenAI Chat Model -> OpenAI API key (paid API, usage-based; about a few cents per video)\n   - Log to Google Sheets -> Google Sheets OAuth2\n   - Telegram Alert (bot token from @BotFather; replace `REPLACE_WITH_TELEGRAM_CHAT_ID` with your chat ID) OR Slack Alert (Slack bot token; set your channel instead of `#your-channel`)\n4. **Sheet** - in the spreadsheet, rename the tab to `Content Log` and put this header row in row 1 (A1:N1):\n   `processed_at | video_id | title | link | channel_name | published_at | summary | key_points | x_post | threads_post | linkedin_post | email_subject | email_body | status`\n   Then open `Log to Google Sheets` and replace `REPLACE_WITH_GOOGLE_SHEET_ID` with your spreadsheet (click the field and pick it from the list).\n5. **Test, then Activate** - run `RSS: New YouTube Video` once (Execute step) to fetch the latest videos, check the row and alert, then toggle the workflow **Active**.\n\n**Good to know**\n- Nothing is posted automatically: all drafts are suggestions - review and edit before publishing.\n- The free RSS feed contains the title and description (no transcript), so the summary is based on the video description. Keep descriptions informative, or swap the description for your own transcript source.\n- The RSS Feed Trigger only emits videos published *after* activation.\n- License: use freely for personal/internal business use under the n8n Sustainable Use License. Do not host n8n for others as a service.",
+        "height": 520,
+        "width": 960
+      },
+      "id": "a1f00000-0000-4000-8000-000000000001",
+      "name": "Sticky: Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1-2: Trigger + Config\n- `RSS: New YouTube Video`: paste your channel RSS feed URL.\n  Format: `https://www.youtube.com/feeds/videos.xml?channel_id=UC...`\n- `Config (edit me)`: two values only.\n  - `alert_channel`: `telegram` (default) or `slack`\n  - `output_language`: `auto` (same language as the video) or e.g. `English`, `Korean`, `Japanese`",
+        "height": 240,
+        "width": 460
+      },
+      "id": "a1f00000-0000-4000-8000-000000000002",
+      "name": "Sticky: Trigger + Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Clean + Enrich\n- `Extract Video Fields` turns the raw RSS item into clean fields (video_id, title, link, description, thumbnail).\n- `Get Video Thumbnail (oEmbed)` calls YouTube's free oEmbed endpoint - **no API key needed**. If it fails, the workflow continues with the RSS data.",
+        "height": 240,
+        "width": 470
+      },
+      "id": "a1f00000-0000-4000-8000-000000000003",
+      "name": "Sticky: Extract + Enrich",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        470,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 3: AI + Credentials\n- `OpenAI Chat Model` needs your **own OpenAI API key** (Credential type: `OpenAI`). Usage is billed by OpenAI, separate from n8n.\n- `AI Summary & 4-Channel Drafts` sends one prompt and expects a JSON answer: summary, key_points, x_post, threads_post, linkedin_post, email_subject, email_body.\n- `Parse AI Drafts` tolerates code fences or extra text and marks rows `review_needed_ai_parse_failed` if the model misbehaves - check the `status` column.\n- Cheaper model tip: open `OpenAI Chat Model` and choose another model (e.g. gpt-4o-mini is the default here).",
+        "height": 280,
+        "width": 580
+      },
+      "id": "a1f00000-0000-4000-8000-000000000004",
+      "name": "Sticky: AI + Credentials",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1250,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 4: Google Sheets header (row 1, A1:N1)\nIn `Log to Google Sheets`, replace `REPLACE_WITH_GOOGLE_SHEET_ID` with your spreadsheet (or pick it from the list) and connect Google Sheets OAuth2.\nThe tab must be named `Content Log` with EXACTLY these headers:\n\n`processed_at` | `video_id` | `title` | `link` | `channel_name` | `published_at` | `summary` | `key_points` | `x_post` | `threads_post` | `linkedin_post` | `email_subject` | `email_body` | `status`\n\nColumns are matched by header name (auto-map). Extra fields are ignored.",
+        "height": 260,
+        "width": 480
+      },
+      "id": "a1f00000-0000-4000-8000-000000000005",
+      "name": "Sticky: Sheets header",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 5: Pick ONE alert channel\nSet `alert_channel` in `Config`:\n- `slack` -> the Slack Alert branch runs (connect Slack bot token, set your channel)\n- anything else (default `telegram`) -> the Telegram Alert branch runs (connect bot token, replace `REPLACE_WITH_TELEGRAM_CHAT_ID` with your chat ID)\n\nOnly the selected branch sends a message.",
+        "height": 210,
+        "width": 500
+      },
+      "id": "a1f00000-0000-4000-8000-000000000006",
+      "name": "Sticky: Alert switch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=YOUR_CHANNEL_ID"
+      },
+      "id": "a1f00000-0000-4000-8000-000000000010",
+      "name": "RSS: New YouTube Video",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Replace YOUR_CHANNEL_ID with your YouTube channel ID (starts with UC). Any RSS feed URL also works."
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-alert-channel",
+              "name": "alert_channel",
+              "value": "telegram",
+              "type": "string"
+            },
+            {
+              "id": "cfg-output-language",
+              "name": "output_language",
+              "value": "auto",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1f00000-0000-4000-8000-000000000011",
+      "name": "Config (edit me)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "notes": "alert_channel: telegram or slack. output_language: auto, English, Korean, Japanese..."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize one YouTube Atom/RSS entry into clean, predictable fields.\nconst items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const d = item.json || {};\n\n  const link = String(d.link || d.url || '').trim();\n  const guid = String(d.id || d.guid || '').trim();\n\n  // Video ID: watch URL (?v=...), youtu.be/<id>, or Atom GUID yt:video:<id>\n  let videoId = '';\n  const vMatch = link.match(/[?&]v=([A-Za-z0-9_-]{11})/);\n  if (vMatch) videoId = vMatch[1];\n  if (!videoId) {\n    const gMatch = guid.match(/yt:video:([A-Za-z0-9_-]{11})/);\n    if (gMatch) videoId = gMatch[1];\n  }\n  if (!videoId) {\n    const sMatch = guid.match(/([A-Za-z0-9_-]{11})$/);\n    if (sMatch) videoId = sMatch[1];\n  }\n\n  const watchUrl = link || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');\n\n  // Description: strip HTML tags and the most common entities from the RSS content.\n  let description = String(d.contentSnippet || d.content || d.summary || d.description || '');\n  description = description\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/[ \\t]{2,}/g, ' ')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .trim();\n\n  // Keep the prompt small and cheap.\n  if (description.length > 6000) description = description.slice(0, 6000) + '...';\n\n  out.push({\n    json: {\n      alert_channel: String(d.alert_channel || 'telegram').toLowerCase().trim(),\n      output_language: String(d.output_language || 'auto').trim(),\n      video_id: videoId,\n      title: String(d.title || 'Untitled video').trim(),\n      link: watchUrl,\n      published_at: String(d.isoDate || d.pubDate || ''),\n      channel_name: String(d.creator || d.author || ''),\n      description,\n      thumbnail_url: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '',\n      rss_guid: guid,\n    },\n  });\n}\n\nreturn out;\n"
+      },
+      "id": "a1f00000-0000-4000-8000-000000000012",
+      "name": "Extract Video Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "notes": "Code node. Normalizes the RSS/Atom item: video_id, title, link, description, thumbnail."
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.youtube.com/oembed?url={{ encodeURIComponent($json.link) }}&format=json",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1f00000-0000-4000-8000-000000000013",
+      "name": "Get Video Thumbnail (oEmbed)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Free YouTube oEmbed endpoint. No API key. If the video is private/deleted the workflow continues."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine the cleaned RSS fields with the optional oEmbed response\n// (author name + thumbnail). oEmbed needs no API key and may fail for\n// private/deleted videos, so a failure falls back to RSS values.\nconst base = $('Extract Video Fields').first().json;\nconst oembed = $input.first().json || {};\nconst ok = !!(oembed && !oembed.error && !oembed.errorMessage && (oembed.author_name || oembed.thumbnail_url));\n\nreturn [\n  {\n    json: {\n      ...base,\n      channel_name: ok && oembed.author_name ? String(oembed.author_name) : base.channel_name,\n      thumbnail_url: ok && oembed.thumbnail_url ? String(oembed.thumbnail_url) : base.thumbnail_url,\n    },\n  },\n];\n"
+      },
+      "id": "a1f00000-0000-4000-8000-000000000014",
+      "name": "Merge Video Info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notes": "Code node. Merges RSS fields with oEmbed author + thumbnail (falls back to RSS values)."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior content strategist. Turn ONE YouTube video's metadata into a concise summary and ready-to-edit drafts for four channels.\n\nReturn ONLY a single valid JSON object (no markdown, no code fences) with EXACTLY these keys:\n{\n  \"summary\": \"3-4 neutral sentences on what the video is about\",\n  \"key_points\": [\"point 1\", \"point 2\", \"point 3\"],\n  \"x_post\": \"punchy X/Twitter post, max 260 characters, include the video link\",\n  \"threads_post\": \"conversational Threads post, max 450 characters, include the video link\",\n  \"linkedin_post\": \"professional LinkedIn post, 120-180 words, line breaks allowed, end with the video link\",\n  \"email_subject\": \"subject line, max 70 characters\",\n  \"email_body\": \"short plain-text newsletter section, 100-160 words, about the video\"\n}\n\nRules:\n- LANGUAGE: if OUTPUT LANGUAGE SETTING is \"auto\", write in the main language of the video title/description; otherwise write in the language named in OUTPUT LANGUAGE SETTING.\n- Base every factual claim ONLY on the title, channel and description below. If the description is thin, stay general and do NOT invent statistics, names, quotes or timestamps.\n- Put the video link in x_post, threads_post and linkedin_post exactly as given.\n- No hashtags unless they appear in the source. No emojis in linkedin_post.\n- Output raw JSON only: the first character must be { and the last character must be }.\n\nVIDEO TITLE: {{ $json.title }}\nCHANNEL: {{ $json.channel_name }}\nPUBLISHED: {{ $json.published_at }}\nVIDEO LINK: {{ $json.link }}\nOUTPUT LANGUAGE SETTING: {{ $json.output_language }}\n\nVIDEO DESCRIPTION:\n{{ $json.description }}",
+        "batching": {}
+      },
+      "id": "a1f00000-0000-4000-8000-000000000015",
+      "name": "AI Summary & 4-Channel Drafts",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        1340,
+        0
+      ],
+      "notes": "Prompt: summary + key points + X / Threads / LinkedIn / Email drafts as strict JSON. Uses the OpenAI Chat Model sub-node below."
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "a1f00000-0000-4000-8000-000000000016",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1340,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI account"
+        }
+      },
+      "notes": "CREDENTIAL: select or create an 'OpenAI' credential with your own API key. Usage is billed by OpenAI separately."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the LLM answer into a flat row for Google Sheets + alerts.\n// Works whether the chain returns { text } or { output }.\nconst ai = $input.first().json || {};\nconst ctx = $('Merge Video Info').first().json;\n\nlet raw = ai.text !== undefined ? ai.text : ai.output;\nif (raw === undefined && ai.response && typeof ai.response === 'object') raw = ai.response.text;\nif (raw === undefined && ai.message && ai.message.content !== undefined) raw = ai.message.content;\nif (typeof raw !== 'string') raw = JSON.stringify(raw === undefined ? '' : raw);\n\nconst tryParse = (s) => {\n  try {\n    return JSON.parse(s);\n  } catch (e) {\n    return null;\n  }\n};\n\nlet draft = tryParse(raw.trim());\nif (!draft) {\n  const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();\n  draft = tryParse(cleaned);\n  if (!draft) {\n    const start = cleaned.indexOf('{');\n    const end = cleaned.lastIndexOf('}');\n    if (start !== -1 && end > start) draft = tryParse(cleaned.slice(start, end + 1));\n  }\n}\n\nconst ok = !!(draft && typeof draft === 'object' && !Array.isArray(draft) && Object.keys(draft).length > 0);\nconst d = ok ? draft : {};\nconst str = (v) => (v === undefined || v === null ? '' : String(v)).trim();\nconst points = Array.isArray(d.key_points)\n  ? d.key_points.map(str).filter(Boolean)\n  : d.key_points\n    ? [str(d.key_points)]\n    : [];\nconst keyPoints = points.map((p, i) => `${i + 1}. ${p}`).join('\\n');\n\nreturn [\n  {\n    json: {\n      processed_at: new Date().toISOString(),\n      video_id: ctx.video_id,\n      title: ctx.title,\n      link: ctx.link,\n      channel_name: ctx.channel_name,\n      published_at: ctx.published_at,\n      summary: ok ? str(d.summary) : raw.slice(0, 1500),\n      key_points: keyPoints,\n      x_post: str(d.x_post),\n      threads_post: str(d.threads_post),\n      linkedin_post: str(d.linkedin_post),\n      email_subject: str(d.email_subject),\n      email_body: str(d.email_body),\n      status: ok ? 'draft_ready' : 'review_needed_ai_parse_failed',\n      // Used by the \"Alert Channel is Slack?\" node; not written to the sheet.\n      alert_channel: ctx.alert_channel,\n      output_language: ctx.output_language,\n    },\n  },\n];\n"
+      },
+      "id": "a1f00000-0000-4000-8000-000000000017",
+      "name": "Parse AI Drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        0
+      ],
+      "notes": "Code node. Robust JSON parse (handles code fences). Builds the flat Google Sheets row."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Content Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a1f00000-0000-4000-8000-000000000018",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1900,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      },
+      "notes": "CREDENTIAL: Google Sheets OAuth2. Replace REPLACE_WITH_GOOGLE_SHEET_ID with your spreadsheet; tab 'Content Log' needs the 14 header names from the sticky note."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-alert-channel-slack",
+              "leftValue": "={{ $('Parse AI Drafts').first().json.alert_channel }}",
+              "rightValue": "slack",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f00000-0000-4000-8000-000000000019",
+      "name": "Alert Channel is Slack?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        0
+      ],
+      "notes": "true = Slack Alert, false = Telegram Alert. Switch with alert_channel in the Config node."
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#your-channel",
+          "mode": "name"
+        },
+        "text": "=:clapper: *New video processed:* {{ $json.title }}\n{{ $json.link }}\n\n*Summary*\n{{ $json.summary }}\n\n*Key points*\n{{ $json.key_points }}\n\n*X draft*\n{{ $json.x_post }}\n\n*Threads draft*\n{{ $json.threads_post }}\n\nLinkedIn + Email drafts are saved in your Google Sheets log.",
+        "otherOptions": {}
+      },
+      "id": "a1f00000-0000-4000-8000-000000000020",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        -140
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      },
+      "notes": "CREDENTIAL: Slack bot token (channels:read, chat:write). Set your channel instead of #your-channel."
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+        "text": "=New video processed\n{{ $json.title }}\n{{ $json.link }}\n\nSUMMARY\n{{ $json.summary }}\n\nKEY POINTS\n{{ $json.key_points }}\n\nX DRAFT\n{{ $json.x_post }}\n\nTHREADS DRAFT\n{{ $json.threads_post }}\n\nLinkedIn + Email drafts are saved in your Google Sheets log.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1f00000-0000-4000-8000-000000000021",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2420,
+        140
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      },
+      "notes": "CREDENTIAL: Telegram bot token from @BotFather. Replace REPLACE_WITH_TELEGRAM_CHAT_ID with your numeric user ID or @channelusername."
+    }
+  ],
+  "connections": {
+    "RSS: New YouTube Video": {
+      "main": [
+        [
+          {
+            "node": "Config (edit me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (edit me)": {
+      "main": [
+        [
+          {
+            "node": "Extract Video Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video Fields": {
+      "main": [
+        [
+          {
+            "node": "Get Video Thumbnail (oEmbed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video Thumbnail (oEmbed)": {
+      "main": [
+        [
+          {
+            "node": "Merge Video Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Video Info": {
+      "main": [
+        [
+          {
+            "node": "AI Summary & 4-Channel Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Summary & 4-Channel Drafts": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Summary & 4-Channel Drafts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Drafts": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Alert Channel is Slack?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Channel is Slack?": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "youtube"
+    },
+    {
+      "name": "content-repurposing"
+    },
+    {
+      "name": "social-media"
+    },
+    {
+      "name": "openai"
+    },
+    {
+      "name": "google-sheets"
+    }
+  ],
+  "pinData": {}
+}
