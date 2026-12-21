@@ -50,7 +50,7 @@ Tested with n8n 2.x.
 ## Roadmap
 
 - **Free templates #1–#3** — Template 01 is live; #2 and #3 are on the way.
-- **Pro bundle** — three workflow files for creators, planned as an Early-bird / regular paid bundle on Polar.sh at launch.
+- **Pro bundle** — three workflow files for creators, currently in preparation (coming soon). Free Template 01 is available now; release news will be posted on the landing page.
 - **Async DFY setup** — a fixed-scope setup service for teams that want the workflows installed, connected and tested for them.
 
 ---
