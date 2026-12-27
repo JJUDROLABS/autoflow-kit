@@ -168,12 +168,8 @@ h2{font-family:var(--font-head);font-weight:800;font-size:clamp(27px,3.4vw,42px)
 .waitlist-card{padding:30px;display:flex;flex-direction:column}
 .waitlist-card h3{font-family:var(--font-head);font-size:21px;font-weight:800;letter-spacing:-.4px;margin-bottom:8px}
 .waitlist-card p{font-size:14px;color:var(--muted)}
-.waitlist-form{margin-top:20px;display:flex;gap:10px}
-.waitlist-form input{flex:1;min-width:0;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:rgba(6,10,20,.6);
-  color:#fff;font:inherit;font-size:14.5px}
-.waitlist-form input::placeholder{color:#6f7ca0}
-.waitlist-form input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,92,255,.22)}
-.waitlist-status{margin-top:12px;font-size:13px;min-height:20px;color:var(--green);font-weight:600}
+.waitlist-cta{margin-top:20px;align-self:flex-start}
+.waitlist-fine{margin-top:12px;font-size:12.5px;color:var(--muted)}
 .next-steps{margin-top:auto;padding-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .next-step{background:rgba(6,10,20,.45);border:1px solid var(--border);border-radius:12px;padding:12px 13px}
 .next-step b{display:block;font-family:var(--font-mono);font-size:10.5px;color:var(--dim);letter-spacing:1px;margin-bottom:4px}
@@ -268,7 +264,6 @@ html[data-lang="ko"] :where(p, li, h1, h2, h3, summary, .a){word-break:keep-all;
   .dfy-grid{grid-template-columns:1fr;padding:0 22px 22px}
   .dfy-callout{margin:0 22px 22px}
   .dfy-foot{padding:20px 22px 24px}
-  .waitlist-form{flex-direction:column}
   .next-steps{grid-template-columns:1fr}
   .strip-item{padding:16px 16px}
   .strip-item b{font-size:17px}
@@ -490,22 +485,17 @@ html[data-lang="ko"] :where(p, li, h1, h2, h3, summary, .a){word-break:keep-all;
         </div>
 
         <div class="card waitlist-card">
-          <span class="tag" style="align-self:flex-start"><span class="i18n ko">웨이팅리스트</span><span class="i18n en">Waitlist</span></span>
+          <span class="tag" style="align-self:flex-start"><span class="i18n ko">출시 알림</span><span class="i18n en">Launch news</span></span>
           <h3 style="margin-top:16px"><span class="i18n ko">출시 알림 한 번만 받아보세요.</span><span class="i18n en">Get one email when it opens.</span></h3>
           <p><span class="i18n ko">Pro 번들 출시 소식과 무료 2·3호 템플릿 공개 소식을 보내드립니다. 마케팅 메일은 없습니다.</span><span class="i18n en">We will send news when the Pro bundle and the next free templates are released. No marketing spam.</span></p>
-          <!-- REPLACE with your form endpoint (Formspree / Tally / Google Apps Script) in the script below -->
-          <form class="waitlist-form" id="waitlist-form" novalidate>
-            <input type="email" id="waitlist-email" name="email" autocomplete="email" required inputmode="email"
-                   placeholder="you@email.com" aria-label="Email">
-            <button class="btn btn-primary" type="submit">
-              <span class="i18n ko">등록</span><span class="i18n en">Join</span>
-            </button>
-          </form>
-          <div class="waitlist-status" id="waitlist-status" role="status" aria-live="polite"></div>
+          <a class="btn btn-primary waitlist-cta" href="mailto:linkin0705@gmail.com?subject=AutoFlow%20Kit%20Pro%20Bundle%20launch%20notice&amp;body=Please%20notify%20me%20when%20the%20Pro%20bundle%20and%20the%20next%20free%20templates%20are%20released.">
+            <span class="i18n ko">이메일로 출시 소식 받기</span><span class="i18n en">Get launch news by email</span>
+          </a>
+          <p class="waitlist-fine"><span class="i18n ko">자동 등록 폼은 준비 중입니다. 지금은 이메일로 보내 주시면 출시 시 한 번만 안내드립니다.</span><span class="i18n en">The automated waitlist form is coming soon. For now, email us and we will send one launch notice.</span></p>
           <div class="next-steps">
             <div class="next-step"><b>STEP 01</b><span class="i18n ko">무료 1호 다운로드</span><span class="i18n en">Download free #1</span></div>
             <div class="next-step"><b>STEP 02</b><span class="i18n ko">n8n에서 5분 테스트</span><span class="i18n en">5-minute test in n8n</span></div>
-            <div class="next-step"><b>STEP 03</b><span class="i18n ko">Pro 번들 출시 알림 받기</span><span class="i18n en">Get Pro bundle release news</span></div>
+            <div class="next-step"><b>STEP 03</b><span class="i18n ko">이메일로 Pro 번들 출시 소식 받기</span><span class="i18n en">Ask by email for Pro bundle news</span></div>
           </div>
         </div>
       </div>
@@ -595,7 +585,7 @@ html[data-lang="ko"] :where(p, li, h1, h2, h3, summary, .a){word-break:keep-all;
           </details>
           <details class="faq">
             <summary><span class="i18n ko">n8n은 유료인가요?</span><span class="i18n en">Does n8n cost money?</span></summary>
-            <div class="a"><span class="i18n ko">셀프호스트 Community 버전은 무료이고, n8n Cloud는 무료 체험 후 유료 구독입니다. 이 템플릿은 둘 다에서 동작합니다. n8n Cloud 가입 시 <a href="#" data-placeholder-link="n8n-affiliate" rel="sponsored noopener">어필리에이트 링크</a>를 쓰면 가격은 같고 저희에게 12개월간 30% 커미션이 들어옵니다(가격에는 영향 없음).</span><span class="i18n en">Self-hosted Community edition is free; n8n Cloud is a paid subscription after a free trial. The template works on both. If you sign up for n8n Cloud through our <a href="#" data-placeholder-link="n8n-affiliate" rel="sponsored noopener">affiliate link</a>, the price is the same and we earn a 30% commission for 12 months.</span></div>
+            <div class="a"><span class="i18n ko">셀프호스트 Community 버전은 무료이고, n8n Cloud는 무료 체험 후 유료 구독입니다. 이 템플릿은 둘 다에서 동작합니다. n8n Cloud 가입 링크는 준비 중이며, 준비되면 이 페이지에서 안내합니다.</span><span class="i18n en">Self-hosted Community edition is free; n8n Cloud is a paid subscription after a free trial. The template works on both. An n8n Cloud sign-up link is coming soon and will be posted on this page.</span></div>
           </details>
           <details class="faq">
             <summary><span class="i18n ko">OpenAI API 비용은 얼마나 드나요?</span><span class="i18n en">How much does the OpenAI API cost?</span></summary>
@@ -672,11 +662,11 @@ html[data-lang="ko"] :where(p, li, h1, h2, h3, summary, .a){word-break:keep-all;
         </div>
         <div class="legal-block">
           <h5><span class="i18n ko">외부 비용 · AI 고지</span><span class="i18n en">External costs · AI notice</span></h5>
-          <p><span class="i18n ko">OpenAI, Google Sheets, Telegram, Slack, n8n Cloud 등 외부 서비스의 요금과 약관은 해당 서비스에서 별도로 부담합니다. API 키는 구매자 본인 계정으로 발급하며, 본 제품은 키를 저장·전달하지 않습니다. AI가 만든 요약·초안은 게시 전 검토가 필요하며, 내용의 정확성·권리·톤에 대한 최종 책임은 사용자에게 있습니다. n8n Cloud 링크는 어필리에이트 링크일 수 있습니다.</span><span class="i18n en">Fees and terms for OpenAI, Google Sheets, Telegram, Slack, n8n Cloud and other services are separate and paid by you. You issue API keys from your own accounts; this product never stores or transmits keys. AI-generated summaries and drafts must be reviewed before publishing, and you are responsible for their accuracy, rights and tone. n8n Cloud links may be affiliate links.</span></p>
+          <p><span class="i18n ko">OpenAI, Google Sheets, Telegram, Slack, n8n Cloud 등 외부 서비스의 요금과 약관은 해당 서비스에서 별도로 부담합니다. API 키는 구매자 본인 계정으로 발급하며, 본 제품은 키를 저장·전달하지 않습니다. AI가 만든 요약·초안은 게시 전 검토가 필요하며, 내용의 정확성·권리·톤에 대한 최종 책임은 사용자에게 있습니다.</span><span class="i18n en">Fees and terms for OpenAI, Google Sheets, Telegram, Slack, n8n Cloud and other services are separate and paid by you. You issue API keys from your own accounts; this product never stores or transmits keys. AI-generated summaries and drafts must be reviewed before publishing, and you are responsible for their accuracy, rights and tone.</span></p>
         </div>
         <div class="legal-block">
           <h5><span class="i18n ko">환불 · 결제 · 개인정보</span><span class="i18n en">Refunds · payments · privacy</span></h5>
-          <p><span class="i18n ko">디지털 파일은 전달 즉시 제공되므로 단순 변심 환불은 불가하며, 파일 미수령·import 불가·설명과 다른 작동은 14일 내 전액 환불 또는 수정 지원합니다. Pro 번들이 출시되면 결제는 Polar.sh가 판매 대행사(MoR)로 처리하고 VAT를 자동 처리합니다. DFY 용역은 별도 인보이스로 청구합니다. 웨이팅리스트 이메일은 알림 발송에만 사용하며 제3자에게 판매하지 않습니다.</span><span class="i18n en">Digital files are delivered instantly, so change-of-mind refunds are unavailable; missing files, import failures or a mismatch with the description get a full refund or fix within 14 days. When the Pro bundle launches, payments are processed by Polar.sh as merchant of record, which handles VAT. DFY services are invoiced separately. Waitlist emails are used only to send launch notices and are never sold.</span></p>
+          <p><span class="i18n ko">디지털 파일은 전달 즉시 제공되므로 단순 변심 환불은 불가하며, 파일 미수령·import 불가·설명과 다른 작동은 14일 내 전액 환불 또는 수정 지원합니다. Pro 번들이 출시되면 결제는 Polar.sh가 판매 대행사(MoR)로 처리하고 VAT를 자동 처리합니다. DFY 용역은 별도 인보이스로 청구합니다. 출시 알림 요청 이메일은 알림 발송에만 사용하며 제3자에게 판매하지 않습니다.</span><span class="i18n en">Digital files are delivered instantly, so change-of-mind refunds are unavailable; missing files, import failures or a mismatch with the description get a full refund or fix within 14 days. When the Pro bundle launches, payments are processed by Polar.sh as merchant of record, which handles VAT. DFY services are invoiced separately. Launch-notice emails are used only to send launch notices and are never sold.</span></p>
         </div>
       </div>
       <div class="legal-bottom">
@@ -687,8 +677,6 @@ html[data-lang="ko"] :where(p, li, h1, h2, h3, summary, .a){word-break:keep-all;
   </div>
 </footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
 (function () {
   'use strict';
@@ -697,25 +685,6 @@ html[data-lang="ko"] :where(p, li, h1, h2, h3, summary, .a){word-break:keep-all;
     ko: 'AutoFlow Kit — 무료 n8n 템플릿 · YouTube 영상 하나로 4개 채널 초안',
     en: 'AutoFlow Kit — Free n8n Template: One YouTube Video → 4 Ready-to-Post Drafts'
   };
-  var MSG = {
-    ko: {
-      polar: 'Pro 번들은 준비 중입니다. 무료 1호 JSON을 먼저 받아 써 보세요.',
-      affiliate: 'n8n Cloud 어필리에이트 링크는 출시 시 연결됩니다.',
-      waitlistOk: '웨이팅리스트에 등록했습니다. Pro 번들 출시 소식을 보내드릴게요.',
-      waitlistLocal: '미리보기 모드: 이메일이 이 브라우저에만 저장되었습니다. (배포 시 폼 엔드포인트를 연결하세요)',
-      waitlistBad: '올바른 이메일 주소를 입력해 주세요.',
-      waitlistErr: '등록 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.'
-    },
-    en: {
-      polar: 'The Pro bundle is coming soon. Download free Template 01 first.',
-      affiliate: 'The n8n Cloud affiliate link will be connected at launch.',
-      waitlistOk: 'You are on the waitlist. We will send news when the Pro bundle is out.',
-      waitlistLocal: 'Preview mode: the email was saved in this browser only. (Connect a form endpoint before launch.)',
-      waitlistBad: 'Please enter a valid email address.',
-      waitlistErr: 'Something went wrong. Please try again in a moment.'
-    }
-  };
-  function lang() { return root.getAttribute('data-lang') === 'en' ? 'en' : 'ko'; }
 
   // ---- Language toggle ----
   function setLang(l) {
@@ -741,72 +710,6 @@ html[data-lang="ko"] :where(p, li, h1, h2, h3, summary, .a){word-break:keep-all;
   else {
     var nav = (navigator.language || 'ko').toLowerCase();
     setLang(nav.indexOf('ko') === 0 ? 'ko' : 'en');
-  }
-
-  // ---- Toast ----
-  var toast = document.getElementById('toast');
-  var toastTimer = null;
-  function showToast(text) {
-    toast.textContent = text;
-    toast.classList.add('show');
-    if (toastTimer) { clearTimeout(toastTimer); }
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 4200);
-  }
-
-  // ---- Placeholder links (Polar.sh checkout, n8n affiliate) ----
-  // When you have the real URL: put it in href and remove the data-placeholder-link attribute.
-  var links = document.querySelectorAll('[data-placeholder-link]');
-  for (var j = 0; j < links.length; j++) {
-    links[j].addEventListener('click', function (e) {
-      var href = this.getAttribute('href');
-      if (!href || href === '#' || this.getAttribute('data-placeholder-link')) {
-        e.preventDefault();
-        var key = this.getAttribute('data-placeholder-link').indexOf('affiliate') !== -1 ? 'affiliate' : 'polar';
-        showToast(MSG[lang()][key]);
-      }
-    });
-  }
-
-  // ---- Waitlist ----
-  // TODO before launch: paste a form endpoint (e.g. https://formspree.io/f/xxxx or your Tally/Apps Script URL).
-  var WAITLIST_ENDPOINT = '';
-  var form = document.getElementById('waitlist-form');
-  var emailInput = document.getElementById('waitlist-email');
-  var statusEl = document.getElementById('waitlist-status');
-  function setStatus(text, ok) {
-    statusEl.textContent = text;
-    statusEl.style.color = ok ? '#34d399' : '#ff8fa3';
-  }
-  if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var email = (emailInput.value || '').trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-        setStatus(MSG[lang()].waitlistBad, false);
-        emailInput.focus();
-        return;
-      }
-      if (!WAITLIST_ENDPOINT) {
-        try { localStorage.setItem('afk_waitlist_email', email); } catch (err) {}
-        setStatus(MSG[lang()].waitlistLocal, true);
-        showToast(MSG[lang()].waitlistOk);
-        form.reset();
-        return;
-      }
-      setStatus('…', true);
-      fetch(WAITLIST_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ email: email, source: 'autoflowkit-landing', lang: lang() })
-      }).then(function (r) {
-        if (!r.ok) { throw new Error('HTTP ' + r.status); }
-        setStatus(MSG[lang()].waitlistOk, true);
-        showToast(MSG[lang()].waitlistOk);
-        form.reset();
-      }).catch(function () {
-        setStatus(MSG[lang()].waitlistErr, false);
-      });
-    });
   }
 
   // ---- Reveal FAQ one-at-a-time (optional polish) ----
